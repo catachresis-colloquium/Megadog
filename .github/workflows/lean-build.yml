@@ -59,4 +59,12 @@ jobs:
       - name: Axiom audit (#print axioms for every graded theorem)
         working-directory: proofs
         run: |
-          lake env lean AxiomAudit.lean
+          set -euo pipefail
+          audit="$(lake env lean AxiomAudit.lean 2>&1)"
+          printf '%s\n' "$audit"
+          case "$audit" in
+            *sorryAx*)
+              echo "::error::axiom audit found sorryAx — a graded theorem is incomplete (sorry/admit); see docs/PROOF-STATUS.adoc zero-sorryAx guarantee"
+              exit 1
+              ;;
+          esac
