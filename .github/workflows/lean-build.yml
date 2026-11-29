@@ -38,10 +38,12 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
           sh elan-init.sh -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           elan toolchain install "$(cat proofs/lean-toolchain)"
           lean --version
           expected="$(cat proofs/lean-toolchain)"
+          expected="${expected##*:v}"   # leanprover/lean4:v4.16.0 -> 4.16.0
           echo "pinned: $expected"
           lean --version | grep -F "$expected" || {
             echo "::error::resolved toolchain does not match proofs/lean-toolchain pin"
