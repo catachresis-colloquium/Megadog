@@ -73,6 +73,9 @@ htmlcov/
 *.log
 /logs/
 
+# Lean / Lake
+.lake/
+
 # Temp
 /tmp/
 *.tmp
