@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= MegaDog Proof Status
+// Normative policy: metadatastician/standards `3-practice/PROOF-POLICY.adoc`
+// (estate AFFIRMATION ethos: report faithfully, no overclaim). Status
+// vocabulary is PROOF-POLICY §5; correspondence states §2.2; grades §8 (PWG).
+// Machine-readable receipt: none yet — see open obligation O3.
+
+== Proof inventory
+
+One proof development: `proofs/LogarithmicStorage.lean` (Lean 4, toolchain pin
+`proofs/lean-toolchain` = `leanprover/lean4:v4.16.0`), built in CI by
+`.github/workflows/lean-build.yml` (issue #83), with the axiom audit in
+`proofs/AxiomAudit.lean` (`#print axioms` for every theorem, PROOF-POLICY §8.4).
+
+Since the #83 fix the file is **core-only**: no `import Mathlib …`, and
+`proofs/lakefile.lean` has no `require mathlib`. The real numbers and the
+exp/log/floor facts the proofs need are declared as axioms in the file's
+foundation section, each a disposition-(c) NECESSARY AXIOM under
+TRUSTED-BASE-REDUCTION-POLICY citing its canonical Mathlib4 statement
+(mathlib4 @ v4.16.0, rev `a6276f4c6097675b1cf5ebd49b1146b735f38c02` — the pin
+the file replaced). PROOF-POLICY §2 permits exactly this: the axiom may cite
+Mathlib as the canonical statement, but must not enter by importing the
+library. The theorems are kernel-checked by Lean 4.16.0; the CI audit shows
+they depend on exactly the listed axiom set and on **no** `sorryAx`.
+
+[cols="1,1,1,1,2",options="header"]
+|===
+|Theorem |Prover leg |§5 token |§2.2 state |Notes
+
+|`LogarithmicStorage.mul_exact` |Lean (target-only, re-proved) |`proven-with-postulates` |`unavailable` (no Agda source) |Kernel-checked; axioms listed by `AxiomAudit.lean`.
+|`LogarithmicStorage.roundtrip_error_bounded` |Lean (target-only) |`proven-with-postulates` |`unavailable` |Same.
+|`LogarithmicStorage.storage_savings` |Lean (target-only) |`proven-with-postulates` |`unavailable` |Same.
+|`LogarithmicStorage.add_error_bounded` |Lean (target-only) |`proven-with-postulates` |`unavailable` |Same.
+|===
+
+No Agda source exists for these statements, so per PROOF-POLICY §3 the Lean
+file is target-only evidence with its own status; the Agda row is `open`.
+Proof Witness Grade: `ungraded` (§8 — PWG-3 requires an Agda source checked
+under the §2.1 invocation; a single target-only Lean leg does not reach any
+PWG rung on its own).
+
+== Deviations and open obligations
+
+* D2 (§6 deviation, state: `open`): the Lean toolchain is installed in CI via
+  elan from the repo pin `proofs/lean-toolchain`, not through a Guix manifest
+  or container (this repo ships neither with Lean). The CI job asserts the
+  resolved toolchain matches the pin and fails on mismatch. Closing it means
+  adding Lean to the repo's Guix manifest or container.
+* O1 — CLOSED by the #83 fix (commit on branch `issue-83-lean-proof-policy`):
+  the Mathlib import and `require mathlib` are gone; the dependency reliance
+  is replaced by the listed disposition-(c) axioms. Closed with the change
+  that closed it: this PR.
+* O3 (open, §3 re-homing): these statements concern MegaDog's own `LogValue`
+  type, i.e. they are *engineering* statements, for which the §1 mapping is
+  Idris2 (the code is Pony, so §1.2's Rust toolset does not apply). To put
+  them on the theory path — or to keep them in Lean under a recorded §4
+  exception — an Agda source must be written and checked under the canonical
+  §2.1 invocation `agda --safe --without-K --cubical-compatible` (full
+  `--cubical` only under a separately reviewed proof profile), then rechecked
+  in Rocq and Lean per §2, with correspondence recorded per §2.2; only then
+  can a PWG grade above `ungraded` be earned, and PWG-1 additionally needs
+  current per-commit receipts from a pinned, headless, isolated checker for
+  every counted witness (§8.2). Owner: @hyperpolymath. Deadline: INDEFINITE.
+* O4 (open): add a machine-readable proof receipt
+  (`verification/receipts/*_praxis.deed`, `:profile proof-receipt`,
+  PROOF-POLICY §8.5.1) once O3 lands, so grades become derivable.
+
+== Receipts
+
+CI: `.github/workflows/lean-build.yml` runs `lake build` and
+`lake env lean AxiomAudit.lean` on every push to `main` and every PR touching
+`proofs/**`. Verified locally before push (Lean 4.16.0, `lake build` success,
+audit lists the axiom set, zero `sorryAx`). Run URLs are cited on issue #83
+when the job first goes green on `main`.

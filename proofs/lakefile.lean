@@ -11,5 +11,7 @@ package megadogProofs where
 lean_lib LogarithmicStorage where
   srcDir := "."
 
-require mathlib from git
-  "https://github.com/leanprover-community/mathlib4" @ "v4.16.0"
+-- No `require mathlib`: PROOF-POLICY §2 forbids the Mathlib dependency in the
+-- estate. The analysis facts the proof needs are declared as disposition-(c)
+-- axioms in LogarithmicStorage.lean, each citing its Mathlib4 canonical
+-- statement (see the header there). Issue #83.

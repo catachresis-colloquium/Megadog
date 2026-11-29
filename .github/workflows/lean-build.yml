@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: MPL-2.0
+# Proof verification CI for the Lean proof stack in proofs/ (issue #83).
+#
+# Toolchain comes from elan pinned to proofs/lean-toolchain — NOT from the Guix
+# manifest or a container (this repo ships neither with Lean). That is a
+# PROOF-POLICY §6 deviation, recorded with its state in docs/PROOF-STATUS.adoc;
+# the job asserts the resolved toolchain version and fails on mismatch.
+name: Lean Proofs
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    paths:
+      - 'proofs/**'
+      - '.github/workflows/lean-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-build:
+    name: Lean — LogarithmicStorage (lake build + axiom audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Lean toolchain (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$(cat proofs/lean-toolchain)"
+          lean --version
+          expected="$(cat proofs/lean-toolchain)"
+          echo "pinned: $expected"
+          lean --version | grep -F "$expected" || {
+            echo "::error::resolved toolchain does not match proofs/lean-toolchain pin"
+            exit 1
+          }
+
+      - name: Build the proofs (lake build)
+        working-directory: proofs
+        run: |
+          lake build
+
+      - name: Axiom audit (#print axioms for every graded theorem)
+        working-directory: proofs
+        run: |
+          lake env lean AxiomAudit.lean
