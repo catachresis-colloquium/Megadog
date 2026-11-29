@@ -41,6 +41,7 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           elan toolchain install "$(cat proofs/lean-toolchain)"
+          elan default "$(cat proofs/lean-toolchain)"
           lean --version
           expected="$(cat proofs/lean-toolchain)"
           expected="${expected##*:v}"   # leanprover/lean4:v4.16.0 -> 4.16.0
