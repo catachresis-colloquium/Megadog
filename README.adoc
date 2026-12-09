@@ -18,7 +18,9 @@ MegaDog is an ethical alternative to predatory mobile merge games. It offers mat
 * Promise that in-game items or NFTs will make money, appreciate, or be redeemable for cash.
 * Show ads promising money or use deceptive cash-out claims.
 
-The contract's starter mint is not described as free in practice: an on-chain transaction normally costs gas. **No mainnet minting or gas sponsorship is currently promised.** Before any public mint, the project must clearly state whether it is testnet-only or gas-sponsored, who pays fees, and how sponsorship works. Players should not send funds to anyone claiming to represent MegaDog. If a wallet becomes necessary, use an established wallet's official app/store listing, keep the recovery phrase private and offline, and ask a trusted adult/teacher for help; support will never request a recovery phrase.
+**Gas and minting:** An on-chain mint normally costs gas. At present, this project does not promise mainnet minting, sponsored gas, or a live service. Any initial release should be testnet-only unless the team publishes a working sponsorship arrangement that names who pays the fees. Players should not be asked to fund a wallet in order to play.
+
+**Wallet safety:** The game should remain playable without crypto experience. If a future optional feature needs a wallet, use a reputable wallet's official app/store listing, never follow wallet links sent in unsolicited messages, and keep the recovery phrase private and offline. Students should ask a trusted adult or teacher for help. MegaDog support will never ask for a recovery phrase or tell players to send funds.
 
 == Quick Start
 
