@@ -35,6 +35,18 @@ let FractalConfig = {
   ray_epsilon | Number,
 }
 
+let Occupancy = {
+  max_pending_moves_per_player | Number,
+  max_pending_moves_server | Number,
+  max_batch_bytes | Number,
+  max_inflight_unconfirmed_batches | Number,
+  max_ws_send_frames | Number,
+  max_ws_send_bytes | Number,
+  confirmed_batch_history_count | Number,
+  confirmed_batch_history_seconds | Number,
+  android_4k_export_memory_bytes | Number,
+}
+
 let AntiCheat = {
   max_actions_per_minute | Number,
   max_merges_per_hour | Number,
@@ -68,6 +80,18 @@ in {
 
     max_ray_steps = 128,
     ray_epsilon = 0.001,
+  },
+
+  occupancy | Occupancy = {
+    max_pending_moves_per_player = 100,
+    max_pending_moves_server = 10000,
+    max_batch_bytes = 262144,
+    max_inflight_unconfirmed_batches = 4,
+    max_ws_send_frames = 128,
+    max_ws_send_bytes = 1048576,
+    confirmed_batch_history_count = 64,
+    confirmed_batch_history_seconds = 86400,
+    android_4k_export_memory_bytes = 268435456,
   },
 
   anti_cheat | AntiCheat = {
