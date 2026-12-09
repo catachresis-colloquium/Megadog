@@ -1,5 +1,5 @@
-# @version ^0.3.10
-# MegaDog: Ethical Merge Game with Logarithmic Storage
+# @version 0.3.10
+# MegaDog: Ethical Merge Game with exact integer treat counts
 # RSR Compliant: Vyper (Memory-Safe Smart Contracts)
 #
 # No fake money promises. Real ownership. Beautiful math.
@@ -17,8 +17,8 @@ BATCH_SIZE: constant(uint256) = 100
 struct DogState:
     owner: address
     level: uint8
-    log_treats: int128        # ln(treats) * 10^6
-    log_merge_count: int128   # ln(merges) * 10^6
+    treats: uint256          # Exact treat balance
+    merge_count: uint256      # Exact merge count
     fractal_seed: bytes32     # For Mandelbrot generation
     birth_block: uint256
     last_update_block: uint256
@@ -27,7 +27,7 @@ struct DogState:
 struct DogDiff:
     dog_id: uint256
     delta_level: int8
-    delta_log_treats: int128
+    delta_treats: int256
     new_fractal_seed: bytes32
 
 # Batch commitment
@@ -209,8 +209,8 @@ def mint_starter_dog() -> uint256:
     self.dogs[dog_id] = DogState({
         owner: msg.sender,
         level: 1,
-        log_treats: 4605170,  # ln(100) * 10^6
-        log_merge_count: 0,
+        treats: 100,
+        merge_count: 0,
         fractal_seed: seed,
         birth_block: block.number,
         last_update_block: block.number
@@ -263,25 +263,16 @@ def merge_dogs(dog1_id: uint256, dog2_id: uint256) -> uint256:
         )
     )
 
-    # Combine treats logarithmically
-    combined_log_treats: int128 = self._add_logs(
-        dog1.log_treats,
-        dog2.log_treats
-    )
-
-    # Combine merge counts + 1 for this merge
-    combined_log_merges: int128 = self._add_logs(
-        dog1.log_merge_count,
-        dog2.log_merge_count
-    )
-    combined_log_merges = self._add_logs(combined_log_merges, 0)  # +1
+    # Checked integer arithmetic preserves every treat and merge.
+    combined_treats: uint256 = dog1.treats + dog2.treats
+    combined_merges: uint256 = dog1.merge_count + dog2.merge_count + 1
 
     # Create new dog
     self.dogs[new_dog_id] = DogState({
         owner: msg.sender,
         level: new_level,
-        log_treats: combined_log_treats,
-        log_merge_count: combined_log_merges,
+        treats: combined_treats,
+        merge_count: combined_merges,
         fractal_seed: new_seed,
         birth_block: block.number,
         last_update_block: block.number
@@ -339,8 +330,13 @@ def apply_dog_diff_batch(
                 dog.level = convert(new_level, uint8)
 
         # Apply logarithmic treat delta
-        if diff.delta_log_treats != 0:
-            dog.log_treats = dog.log_treats + diff.delta_log_treats
+        if diff.delta_treats != 0:
+            if diff.delta_treats > 0:
+                dog.treats += convert(diff.delta_treats, uint256)
+            else:
+                reduction: uint256 = convert(-diff.delta_treats, uint256)
+                assert reduction <= dog.treats, "Treat balance underflow"
+                dog.treats -= reduction
 
         # Update fractal seed if changed
         if diff.new_fractal_seed != empty(bytes32):
@@ -398,7 +394,7 @@ def prestige_reset(dog_id: uint256) -> int128:
 
     # Reset to level 1 with bonus
     dog.level = 1
-    dog.log_treats = 4605170 + prestige_bonus  # ln(100) + bonus
+    dog.treats = 100
 
     # Generate new fractal (BLENDER RECONSTITUTION!)
     dog.fractal_seed = keccak256(
@@ -450,11 +446,10 @@ def verify_dog_ownership(dog_id: uint256, claimed_owner: address) -> bool:
 @view
 def get_dog_actual_treats(dog_id: uint256) -> uint256:
     """
-    Convert logarithmic storage back to actual treat count
-    For UI display
+    Return the exact integer treat balance
     """
     dog: DogState = self.dogs[dog_id]
-    return self._exp_approximate(dog.log_treats)
+    return dog.treats
 
 @external
 @view
@@ -468,7 +463,7 @@ def get_dog_fractal_params(dog_id: uint256) -> (uint8, bytes32, uint256):
         merge_count: Number of merges in history
     """
     dog: DogState = self.dogs[dog_id]
-    merge_count: uint256 = self._exp_approximate(dog.log_merge_count)
+    merge_count: uint256 = dog.merge_count
 
     return (dog.level, dog.fractal_seed, merge_count)
 
@@ -481,18 +476,12 @@ def explain_economics() -> String[1000]:
     return """
 MegaDog Economic Reality Check:
 
-STORAGE EFFICIENCY:
-  Traditional: uint256 (32 bytes per value)
-  MegaDog: int128 log values (16 bytes per value)
-  Savings: 50% storage, ~30% gas on large numbers
-
-AT SCALE (1M dogs):
-  Traditional gas: ~5000 per dog action
-  Batched diffs: ~80 per dog action
-  Daily savings: $400+ on Polygon
+STATE MODEL:
+  Treat counts are exact uint256 integers.
+  Batches are committed by Merkle root.
 
 WHAT WE DO:
-  - Store ln(treats) not treats
+  - Store exact treat counts
   - Batch 100 updates per transaction
   - Generate beautiful fractals
   - Give you actual NFT ownership

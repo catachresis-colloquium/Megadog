@@ -12,9 +12,9 @@ MegaDog is an ethical remake of predatory mobile "`merge dog`" games.
 Instead of fake money promises and psychological manipulation, we offer:
 
 * *Real Ownership*: Your dogs are NFTs you actually own
-* *Beautiful Maths*: Unique Mandelbrot fractals as dogtags
-* *Transparent Economics*: All code open source, all odds public
-* *Memory-Safe Stack*: Pony + Vyper + Kotlin (no exploits)
+* *Beautiful Maths*: Deterministic 3D Mandelbulb fractals as dogtags
+* *Transparent Economics*: Open source rules; any odds that affect outcomes must be published
+* *Memory-safe languages* reduce some classes of memory errors; they do not prevent contract logic or authorization bugs
 
 == Quick Start
 
@@ -61,16 +61,11 @@ just container-run
 └─────────────────────────────────────┘
 ....
 
-== The Innovation: Logarithmic Storage
+== Treat Count Storage
 
-Traditional games store values directly: `+\'+` `+treats+` `+=+`
-`+1,000,000,000+` `+(uint256:+` `+32+` `+bytes)+``
+Treat balances use exact unsigned integer arithmetic in the contract, with Vyper's checked overflow behavior. Zero and small rewards are representable; no logarithm or inverse approximation is used. `uint256` uses the same EVM storage slot size as `int128`, so the previous claims of 50% storage reduction and roughly 30% gas savings were not valid and are withdrawn. No comparative gas benchmark is published.
 
-MegaDog stores logarithmically: `+\'+` `+log_treats+` `+=+`
-`+ln(1,000,000,000)+` `+×+` `+10^6+` `+=+` `+20,723,266+` `+(int128:+`
-`+16+` `+bytes)+``
-
-*Result*: 50% storage reduction, ~30% gas savings at scale.
+In this architecture, treats change frequently and are principally game state, so the preferable long-term design is to keep them on the Pony server and anchor durable ownership and metadata commitments on-chain. That requires a transparent audit/commitment design and is a separate migration; this contract implementation currently records exact counts on-chain.
 
 == Mandelbrot Dogtags
 
