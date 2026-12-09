@@ -50,7 +50,7 @@ Android client (Kotlin)  <— WebSocket —>  Pony game server
                                   ownership and batch commitments
 ....
 
-See the [TOPOLOGY](TOPOLOGY.adoc) map for a visual architecture overview.
+See the [TOPOLOGY](TOPOLOGY.adoc) map for a visual architecture overview, and the [Ultraplan](ULTRAPLAN.adoc) for evidence-gated repository progress and release criteria.
 
 === Treat Count Storage
 

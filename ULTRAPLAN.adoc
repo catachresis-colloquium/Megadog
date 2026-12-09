@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: MPL-2.0
+= MegaDog Repository Ultraplan
+:toc: left
+:sectnums:
+
+[NOTE]
+====
+This is a dependency-ordered progress plan, not a claim that listed features are complete or production-ready. It separates what is visible in this checkout from what has been built, tested, audited, or deployed. No mainnet deployment is authorized by this plan.
+====
+
+== North star and release guardrails
+
+Build a playable, accessible dog-merging game whose art is deterministic, whose rules and odds are inspectable, and whose monetization never relies on fake cash-out promises. Game play must not require crypto expertise or a funded wallet. Keep the MVP testnet-only unless and until a separate, explicit release decision establishes a safe minting and gas-payment model.
+
+* Never represent art seeds as secure randomness.
+* Do not change a deployed contract's storage interpretation in place. Establish deployment status before contract migrations.
+* Treat the Pony server as trusted until user-verifiable state commitments and proofs are operational.
+* Do not assert performance, security, or compliance outcomes without reproducible evidence.
+* Every phase exit is a testable gate; a green documentation checklist does not substitute for executable tests.
+
+== Progress snapshot
+
+Snapshot reflects repository inspection on 2026-12-09. Status is qualitative: *Present* means source or documentation exists, not that it works end-to-end.
+
+[cols="1,2,2,2"]
+|===
+|Area |Observed in checkout |Status |Main evidence gap
+
+|Contracts
+|Vyper sources contain mint, merge, prestige, batch-commitment, and ownership/economics functions.
+|Present; not release-ready
+|No compiler/build verification or contract integration suite established. Exact treat fields now disagree with logarithmic server types. Deployment status/address is unknown.
+
+|Server
+|Pony actors, dog state, WebSocket, batching, blockchain client, anti-cheat, and metrics source files exist.
+|Present; incomplete integration
+|The server still encodes logarithmic treats. End-to-end state and error handling need tests.
+
+|Android
+|No `android/` directory is present in this checkout, despite older roadmap claims.
+|Not present here
+|Recover/add the client source and reproducible build before claiming an Android MVP.
+
+|Trust and fairness
+|A batch root is represented in contract code; README describes the server trust boundary.
+|Design partly present
+|No verified leaf format, data availability, proof generation/distribution, or player verification tool.
+
+|Safety and release policy
+|README contains no-purchase/no-cashout statements and cautious gas/wallet guidance.
+|Documented; not product-validated
+|No real-world UX, sponsorship, safeguarding, or accessibility review.
+
+|Testing and CI
+|Python arithmetic regression tests exist; various workflow/configuration files exist.
+|Partial
+|No single verified command demonstrates the complete repository builds and tests all components.
+|===
+
+== Critical path
+
+The first five phases are sequential. Work in one small, reviewable commit per issue; preserve test evidence with each change.
+
+=== Phase 0 — Establish facts and freeze unsafe assumptions [BLOCKING]
+
+. Find whether any contract has ever been deployed: deployment artifacts, address records, chain/network, verified source, and owner/server configuration. Record evidence; do not infer “not deployed” merely because an address is absent from README.
+. Inventory actual build commands and available toolchains for Vyper 0.3.10, Pony, Nickel, and Python. Run baseline checks and record failures without masking them.
+. Reconcile conflicting project claims: SPDX license, contract/compiler pin, network names, actual checked-in modules, old roadmap promises, and README links.
+. Decide whether contract changes are a fresh deployment or require a migration. If a deployed contract is found, stop before changing its live behavior; write options and migration implications for owner approval.
+
+*Exit gate:* deployment status and contract versioning decision are recorded; reproducible baseline command/output is attached to project docs or CI.
+
+=== Phase 1 — Restore a coherent exact-count state model [BLOCKING]
+
+. Choose the intended architecture explicitly. Recommended for the current design: exact treat balances on the Pony server as frequently changing gameplay state; on-chain only durable NFT ownership, metadata hashes, and auditable commitments. For the current contract instead, use exact uint values consistently throughout all contract/server messages until the server-state migration is separately designed.
+. Specify the wire and commitment formats (integer widths, signed/unsigned deltas, encoding, overflow/underflow rejection, versioning). Never pass a logarithmic delta into an exact-count contract.
+. Migrate `Dog`, `DogDiff`, config defaults, aggregation serialization, websocket payloads, and client fields together. Retire misleading logarithmic helpers/docs only once all consumers are migrated.
+. Add executable contract-level tests for zero, one-unit additions to large balances, maximum values, overflow and underflow, merge totals, and round-trip exactness. Keep the regression case where one billion decoded as approximately 1,000,000,160.
+. Compile with the pinned Vyper compiler and verify checked arithmetic; run Pony tests/build and cross-component tests against the same values.
+. Benchmark only if publishing gas/performance comparisons; report compiler, network/fork assumptions, transaction shape, and measurements.
+
+*Exit gate:* clean contract compile, Pony compile, unit and cross-boundary tests pass; no logarithmic treat representation remains on an active path; any contract layout migration is explicitly approved.
+
+=== Phase 2 — Define and validate game rules [BLOCKING]
+
+. Produce a versioned rules document covering merges, progression, prestige/reset, anti-cheat decisions, and every outcome/odds-affecting action.
+. Test core rules as deterministic pure logic where possible; use boundary/property tests and adversarial cases, including replay, duplicate, reorder, simultaneous update, and client tampering.
+. Confirm that all game outcomes are deterministic from public rules or use an explicit commit-reveal / verifiable-randomness design. Never use block timestamp, block hash, or proposer-controlled data as security-grade randomness.
+. Separate art-seed derivation from game-outcome randomness in code and API naming.
+. Review anti-cheat for false positives, appeal/rollback, privacy, and transparent player-facing explanations.
+
+*Exit gate:* published rules and odds match executable behavior; no hidden or timestamp-derived game odds; anti-cheat tests include legitimate edge cases.
+
+=== Phase 3 — Server reliability and verifiable trust model [BLOCKING]
+
+. Specify server persistence, recovery, idempotency, ordering, authorization, and failure behavior. Add integration tests from WebSocket action through state update and eventual commitment.
+. Define batch leaf schema, canonical hashing, tree construction, proof format, and version migration. Publish roots plus leaves/proofs in a durable, independently accessible data-availability channel.
+. Implement a player-side verifier that checks a supplied state leaf and proof against the on-chain root; test corrupted leaf, proof, root, omitted record, and unavailable data cases.
+. Document what commitments cannot prove (including server censorship and rule correctness); provide an export/audit path for a player's history.
+. Add operational controls: key custody/rotation, rate limits, monitoring, backups, incident response, and recovery drills.
+
+*Exit gate:* an external tester can reproduce a batch root and verify their own inclusion using public data; server failures do not silently lose or duplicate state.
+
+=== Phase 4 — Client and beginner-safe play [BLOCKING]
+
+. Restore or create the Android client in the repository and make its build reproducible. Implement the actual WebSocket protocol and state reconciliation rather than claiming a UI foundation is a functioning client.
+. Ensure the basic merge game can be played without crypto, wallet creation, payment, or ads. Make NFT minting optional and explain costs before any signature or transaction.
+. Define a safe mint model before public NFT activity: testnet-only, or documented sponsored/gasless minting with named fee payer and abuse controls. Never imply a player must fund a wallet.
+. Validate the onboarding and wallet-safety wording with novice users, including students and trusted-adult guidance. Do not collect seed phrases or unnecessary personal data.
+. Test accessibility, device compatibility, offline/reconnect behavior, and data export/deletion.
+
+*Exit gate:* reproducible client build and tested playable loop; novice users understand that there is no cash-out, no required purchase, and no required funded wallet.
+
+=== Phase 5 — Security, licensing, and release readiness [BLOCKING]
+
+. Reconcile `LICENSE`, SPDX headers, `config/project.ncl`, notices, and third-party asset/dependency licenses. Confirm authority to apply the selected license to all source contributions.
+. Verify the exact compiler artifact and check relevant Vyper advisories; audit contract logic, access control, reentrancy surfaces, arithmetic, and upgrade/migration assumptions. A memory-safe language is not an audit.
+. Run static analysis, dependency scans, fuzz/property tests, contract tests, server/client integration tests, and CI from a clean checkout. Publish exact commands and versions.
+. Threat-model admin/server key compromise, malicious operators, griefing, censorship, chain reorgs, RPC failure, and user impersonation.
+. Conduct an independent security review before handling assets of value. Publish findings, remediation, and a responsible disclosure channel.
+. Review all user-facing statements for misleading financial claims, unclear gas responsibilities, and unsafe wallet onboarding.
+
+*Exit gate:* release checklist signed by maintainers; no unresolved critical/high security issues; reproducible evidence is public. Mainnet remains a separate opt-in governance decision and is not part of MVP completion.
+
+=== Phase 6 — Testnet pilot, then measure [CONDITIONAL]
+
+. Deploy only to a current supported testnet after Phases 0–5. Do not follow stale Mumbai instructions without confirming network support; current config names Amoy.
+. Publish address, source verification, compiler settings, admin/server roles, expected data handling, and rollback/incident plan.
+. Run a closed beta with test assets only; test throughput, latency, reconnects, data recovery, and cost on measured hardware/network conditions.
+. Gather feedback without collecting sensitive data; prioritize safety, reliability, and comprehension over growth metrics.
+. Publish a post-pilot report with failures, performance results, known limitations, and next decisions.
+
+*Exit gate:* independent testnet participant completes a session and verifies their committed state; no mainnet assets or financial claims are involved.
+
+== Later backlog — only after a stable MVP
+
+* NFT metadata storage/retrieval and portable art export.
+* Guilds, tournaments, GraphQL, multi-chain bridges, social features, or governance only after privacy, abuse, and security review.
+* Formal verification improvements only where properties correspond to actual implementation and are maintained with tests.
+* Gas optimization only when supported by reproducible benchmark data; prefer reducing on-chain writes over lossy numerical encodings.
+
+== Progress tracking template
+
+At each review, update this section with a date and link to evidence. Do not mark a phase complete based only on source files existing.
+
+[cols="1,1,2,2"]
+|===
+|Phase |Status |Evidence |Blockers/next action
+
+|0 — Facts/baseline |Not verified | |Establish deployment status and clean build commands
+|1 — Exact state |Blocked / incomplete |Python reference tests only |Align Pony, wire protocol, and contract; compile and integration-test
+|2 — Rules/fairness |Not verified | |Publish rules; test outcome paths and randomness policy
+|3 — Trust/proofs |Incomplete |Contract root field only |Publish leaves/proofs and build independent verifier
+|4 — Client/onboarding |Not present in checkout | |Restore Android sources and playable no-wallet loop
+|5 — Security/release |Not ready | |Toolchain/advisory verification, audit, reproducible CI
+|6 — Testnet pilot |Not started | |Only after earlier gates; no mainnet deployment
+|===
+
+== Superseded roadmap warnings
+
+`MVP_ROADMAP.adoc` contains stale and unsupported statements, including completed-feature claims, outdated Mumbai/mainnet dates, gas targets, and an Android app path absent from this checkout. Treat it as historical material until it is reconciled with this plan. Do not execute its deployment commands as written.
