@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Game Configuration
 Loaded from Nickel/Dhall configs at runtime

@@ -1,156 +1,83 @@
-https://opensource.org/licenses/MPL-2.0[image:[MPL-2]]
-https://github.com/hyperpolymath/palimpsest-license[image:[Palimpsest]]
+https://img.shields.io/badge/License-MPL--2.0-blue.svg[License: MPL-2.0,link=https://opensource.org/license/mpl-2-0/]
 
-*Ethical merge game with Mandelbrot dogtags - no scams, just maths.*
+*Ethical merge game with deterministic Mandelbulb dogtags — no scams, just maths.*
 
-[!link:./MANIFESTO.md[RSR
-Compliant]([https://img.shields.io/badge/RSR-Compliant-gold)](./MANIFESTO.md](https://img.shields.io/badge/RSR-Compliant-gold)])
+https://img.shields.io/badge/RSR-explained-gold[RSR explained,link=docs/RSR.adoc]
 
 == What is MegaDog?
 
-MegaDog is an ethical remake of predatory mobile "`merge dog`" games.
-Instead of fake money promises and psychological manipulation, we offer:
+MegaDog is an ethical alternative to predatory mobile merge games. It offers mathematical art, open code, and no promise of financial returns.
 
-* *Real Ownership*: Your dogs are NFTs you actually own
-* *Beautiful Maths*: Deterministic 3D Mandelbulb fractals as dogtags
-* *Transparent Economics*: Open source rules; any odds that affect outcomes must be published
-* *Memory-safe languages* reduce some classes of memory errors; they do not prevent contract logic or authorization bugs
+* *Dogtags*: Deterministic 3D Mandelbulb fractal artwork.
+* *Transparency*: Game rules and outcome odds should be public and reviewable.
+* *Safer implementation*: Memory-safe languages reduce some classes of memory errors; they do not prevent logic, access-control, reentrancy, or arithmetic mistakes.
+
+== What this game will never do
+
+* Require players to buy anything or fund a wallet to play.
+* Promise that in-game items or NFTs will make money, appreciate, or be redeemable for cash.
+* Show ads promising money or use deceptive cash-out claims.
+
+The contract's starter mint is not described as free in practice: an on-chain transaction normally costs gas. **No mainnet minting or gas sponsorship is currently promised.** Before any public mint, the project must clearly state whether it is testnet-only or gas-sponsored, who pays fees, and how sponsorship works. Players should not send funds to anyone claiming to represent MegaDog. If a wallet becomes necessary, use an established wallet's official app/store listing, keep the recovery phrase private and offline, and ask a trusted adult/teacher for help; support will never request a recovery phrase.
 
 == Quick Start
 
 [source,bash]
 ----
-= Enter development environment
-
+# Enter development environment
 nix develop
 
-= See available commands
-
+# See available commands
 just
 
-= Build everything
-
+# Build everything
 just build-all
 
-= Run server
-
+# Run server
 just container-run
 ----
 
 == Architecture
 
 ....
-┌─────────────────────────────────────┐
-│        Android Client (Kotlin)       │
-│  • Merge UI • Mandelbrot Renderer   │
-└─────────────┬───────────────────────┘
-              │ WebSocket
-              ▼
-┌─────────────────────────────────────┐
-│        Pony Game Server             │
-│  • State Management • Anti-Cheat    │
-│  • Batch Aggregation                │
-└─────────────┬───────────────────────┘
-              │ Batched Diffs
-              ▼
-┌─────────────────────────────────────┐
-│        Polygon Blockchain           │
-│  • Vyper Contracts                  │
-│  • Logarithmic Storage              │
-│  • NFT Ownership                    │
-└─────────────────────────────────────┘
+Android client (Kotlin)  <— WebSocket —>  Pony game server
+        |                                      |
+  Mandelbulb art                    volatile game state and batch aggregation
+                                               |
+                                  Vyper contracts on Polygon
+                                  ownership and batch commitments
 ....
 
-== Treat Count Storage
+See the [TOPOLOGY](TOPOLOGY.adoc) map for a visual architecture overview.
+
+=== Treat Count Storage
 
 Treat balances use exact unsigned integer arithmetic in the contract, with Vyper's checked overflow behavior. Zero and small rewards are representable; no logarithm or inverse approximation is used. `uint256` uses the same EVM storage slot size as `int128`, so the previous claims of 50% storage reduction and roughly 30% gas savings were not valid and are withdrawn. No comparative gas benchmark is published.
 
-In this architecture, treats change frequently and are principally game state, so the preferable long-term design is to keep them on the Pony server and anchor durable ownership and metadata commitments on-chain. That requires a transparent audit/commitment design and is a separate migration; this contract implementation currently records exact counts on-chain.
+Treats change frequently and are principally game state, so the preferable long-term design is to keep them on the Pony server and anchor durable NFT ownership and dogtag metadata commitments on-chain. That requires a transparent audit/commitment design and is a separate migration; the current contract source records exact counts on-chain.
 
-== Deterministic Mandelbulb Dogtags
+=== Deterministic Mandelbulb Dogtags
 
-Dogtag art is a deterministic 3D Mandelbulb rendering, derived from dog level, merge history, and a seed input. Birth block and timestamp may be used as inputs to create reproducible art; they are predictable and are not secure randomness. Dogtags are deterministic, not random.
+Dogtag art is a deterministic 3D Mandelbulb rendering, derived from dog level, merge history, and a seed input. Birth block and timestamp may be inputs for reproducible art; they are predictable and are not secure randomness. Dogtags are deterministic, not random. Art seeds do not determine game outcomes or odds. Any future outcome randomness must use a documented commit-reveal protocol or a verifiable randomness service, never timestamps or block data. Any odds affecting outcomes must be public and reviewable.
 
-Art seeds do not determine game outcomes or odds. If a future feature makes outcomes depend on randomness, it must use a documented commit-reveal protocol or a verifiable randomness service; timestamps and other block data are not acceptable sources. Any odds affecting outcomes must be published and independently reviewable.
+== Trust model
 
-The resulting art can be reproduced by anyone and exported for wallpapers or NFT metadata.
+The Pony server is trusted for live game state, validating and ordering actions, and producing correct state batches. A server operator could censor, delay, or misstate off-chain state. Players must not assume that a batch commitment alone proves the server's actions were fair.
 
-== RSR Compliance
+The contract exposes submitted batch Merkle roots. To make individual inclusion independently checkable, the service must publish each root's corresponding leaves, canonical encoding, and Merkle proofs (or a public data-availability location); players can then verify a leaf against the on-chain root. Roots without accessible leaves/proofs do not let players reconstruct or audit their own state. No complete public proof publication pipeline is currently verified in this repository.
 
-This project follows the Rhodium Standard Repository specification:
+== Rhodium Standard Repository (RSR)
 
-* ✅ *Nix flakes* for hermetic builds
-* ✅ *Nickel* for type-safe configuration
-* ✅ *Justfile* for comprehensive CLI
-* ✅ *Podman* with Wolfi base images
-* ✅ *GitLab* for source control
-* ✅ *Memory-safe languages* throughout
+RSR is the repository-structure and tooling convention this project says it follows, not a language or security certification. Its exact specification/link is not established in this repository; see the project configuration and documentation rather than treating the label as an external assurance. The project does not claim RSR compliance guarantees security.
 
-== Project Structure
+== Vyper toolchain
 
-....
-megadog/
-├── android/           # Kotlin Android app
-│   └── app/src/main/kotlin/com/megadog/
-│       ├── renderer/  # Mandelbrot GPU renderer
-│       └── game/      # Game logic & client
-├── server/            # Pony game server
-│   └── src/           # Actor-based architecture
-├── contracts/         # Vyper smart contracts
-├── config/            # Nickel configurations
-├── containers/        # Podman containerfiles
-├── scripts/           # Deployment scripts
-└── docs/              # Documentation
-....
-
-== Commands
-
-[source,bash]
-----
-= Development
-
-just dev              # Enter Nix shell
-just validate         # Validate all configs
-just fmt              # Format code
-
-= Build
-
-just build-server     # Build Pony server
-just build-android    # Build Android app
-just build-all        # Build everything
-
-= Containers
-
-just container-build  # Build with Podman
-just container-run    # Run locally
-just container-scan   # Security scan
-
-= Contracts
-
-just contracts-compile  # Compile Vyper
-just contracts-deploy   # Deploy to testnet
-
-= Testing
-
-just test-all         # Run all tests
-----
-
-== Philosophy
-
-Read [MANIFESTO.md](./MANIFESTO.md) for why we built this.
-
-Read [ARCHITECTURE.md](./ARCHITECTURE.md) for how it works.
-
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) to help out.
+The contract declares Vyper **0.3.10** in its source pragma. This pins the intended compiler family/version for builds, but this README does not assert that the compiler has no advisories. Verify the exact compiler artifact and security advisories before any deployment; do not deploy based solely on this documentation.
 
 == License
 
-PMPL-1.0 - Because games should be games, not slot machines.
+The repository `LICENSE` is the Mozilla Public License 2.0 (SPDX-License-Identifier: MPL-2.0). See [LICENSE](LICENSE). This supersedes the inaccurate PMPL-1.0 wording previously shown here.
 
 '''''
 
 *The dogs deserve better. So do the players.*
-
-== Architecture
-
-See TOPOLOGY for a visual architecture map and completion dashboard.

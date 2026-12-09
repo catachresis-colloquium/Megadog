@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog WebSocket Server
 Handles client connections from Android app

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Game Server - Main Entry Point
 RSR Compliant: Pony Actor Model, Memory-Safe, No GC Pauses

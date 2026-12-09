@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Anti-Cheat Engine
 Prevents bot farming and exploitation

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Connection Manager
 Tracks all connected clients and enables broadcasting

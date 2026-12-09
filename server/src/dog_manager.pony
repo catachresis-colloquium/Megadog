@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog State Manager Actor
 Handles all dog operations with actor isolation

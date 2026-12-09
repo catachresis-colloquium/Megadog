@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Blockchain Client
 Interfaces with Vyper smart contracts on Polygon

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Dog Entity and State Management
 Logarithmic storage for efficiency at scale
