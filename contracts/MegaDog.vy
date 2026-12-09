@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # @version 0.3.10
 # MegaDog: Ethical Merge Game with exact integer treat counts
 # RSR Compliant: Vyper (Memory-Safe Smart Contracts)
