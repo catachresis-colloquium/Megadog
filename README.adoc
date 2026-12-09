@@ -67,13 +67,13 @@ Treat balances use exact unsigned integer arithmetic in the contract, with Vyper
 
 In this architecture, treats change frequently and are principally game state, so the preferable long-term design is to keep them on the Pony server and anchor durable ownership and metadata commitments on-chain. That requires a transparent audit/commitment design and is a separate migration; this contract implementation currently records exact counts on-chain.
 
-== Mandelbrot Dogtags
+== Deterministic Mandelbulb Dogtags
 
-Each dog generates a unique 3D Mandelbulb fractal based on: - Dog level
-(complexity) - Merge history (seed) - Birth timestamp (entropy)
+Dogtag art is a deterministic 3D Mandelbulb rendering, derived from dog level, merge history, and a seed input. Birth block and timestamp may be used as inputs to create reproducible art; they are predictable and are not secure randomness. Dogtags are deterministic, not random.
 
-These fractals are: - Deterministic (reproducible by anyone) - Beautiful
-(actual mathematical art) - Exportable (4K wallpapers, NFT metadata)
+Art seeds do not determine game outcomes or odds. If a future feature makes outcomes depend on randomness, it must use a documented commit-reveal protocol or a verifiable randomness service; timestamps and other block data are not acceptable sources. Any odds affecting outcomes must be published and independently reviewable.
+
+The resulting art can be reproduced by anyone and exported for wallpapers or NFT metadata.
 
 == RSR Compliance
 
