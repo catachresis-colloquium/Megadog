@@ -66,7 +66,7 @@ Dogtag art is a deterministic 3D Mandelbulb rendering, derived from dog level, m
 
 The Pony server is trusted for live game state, validating and ordering actions, and producing correct state batches. A server operator could censor, delay, or misstate off-chain state. Players must not assume that a batch commitment alone proves the server's actions were fair.
 
-The contract exposes submitted batch Merkle roots. To make individual inclusion independently checkable, the service must publish each root's corresponding leaves, canonical encoding, and Merkle proofs (or a public data-availability location); players can then verify a leaf against the on-chain root. Roots without accessible leaves/proofs do not let players reconstruct or audit their own state. No complete public proof publication pipeline is currently verified in this repository.
+The contract exposes submitted batch Merkle roots. Independently checking inclusion requires publication of each root's leaves, canonical encoding/hash rules, and Merkle proofs (or a public data-availability location). A player with their state leaf and proof can recompute the root and compare it with the on-chain commitment. A root alone cannot show that a leaf was included, that omitted actions were handled fairly, or that the server applied the rules correctly. No complete public proof publication pipeline is currently verified in this repository; until one exists, players cannot independently audit batch inclusion.
 
 == Rhodium Standard Repository (RSR)
 
