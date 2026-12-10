@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # @version ^0.3.10
 # LogLib: Generalized Logarithmic Storage Library for Vyper
 #

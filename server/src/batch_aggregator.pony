@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Batch Aggregator
 Collects dog diffs and submits to blockchain in batches

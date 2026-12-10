@@ -1,0 +1,3 @@
+= Rhodium Standard Repository (RSR)
+
+This repository uses the RSR name for a set of repository conventions and tools. The project has not pinned a canonical external specification URL, so this page describes the term without asserting certification or security guarantees. See `config/` and repository workflows for conventions actually present in this checkout.

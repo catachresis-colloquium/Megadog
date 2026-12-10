@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Game Configuration
 Loaded from Nickel/Dhall configs at runtime
@@ -22,9 +23,18 @@ class val GameConfig
   let merge_bonus_multiplier: F64
   let prestige_threshold: U8
 
-  // Batch settings
+  // Batch and occupancy high-water limits (must also be enforced in actor paths)
   let batch_size: USize
   let batch_interval_ns: U64
+  let max_pending_moves_per_player: USize
+  let max_pending_moves_server: USize
+  let max_batch_bytes: USize
+  let max_inflight_unconfirmed_batches: USize
+  let max_ws_send_frames: USize
+  let max_ws_send_bytes: USize
+  let confirmed_batch_history_count: USize
+  let confirmed_batch_history_seconds: U64
+  let android_4k_export_memory_bytes: USize
 
   // Anti-cheat
   let max_actions_per_minute: U32
@@ -52,6 +62,15 @@ class val GameConfig
 
     batch_size = 100
     batch_interval_ns = 60_000_000_000  // 60 seconds
+    max_pending_moves_per_player = 100
+    max_pending_moves_server = 10_000
+    max_batch_bytes = 262_144
+    max_inflight_unconfirmed_batches = 4
+    max_ws_send_frames = 128
+    max_ws_send_bytes = 1_048_576
+    confirmed_batch_history_count = 64
+    confirmed_batch_history_seconds = 86_400
+    android_4k_export_memory_bytes = 268_435_456
 
     max_actions_per_minute = 60
     max_merges_per_hour = 500
@@ -79,6 +98,15 @@ class val GameConfig
 
     batch_size = 100
     batch_interval_ns = 60_000_000_000
+    max_pending_moves_per_player = 100
+    max_pending_moves_server = 10_000
+    max_batch_bytes = 262_144
+    max_inflight_unconfirmed_batches = 4
+    max_ws_send_frames = 128
+    max_ws_send_bytes = 1_048_576
+    confirmed_batch_history_count = 64
+    confirmed_batch_history_seconds = 86_400
+    android_4k_export_memory_bytes = 268_435_456
 
     max_actions_per_minute = 60
     max_merges_per_hour = 500

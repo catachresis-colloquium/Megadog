@@ -1,0 +1,58 @@
+= MegaDog Global Protocol
+:toc: left
+
+This is a protocol specification and design target, not a claim of mechanically checked choreographic types. Party names: *Client*, *Pony Server*, and *Chain Adapter* (the adapter submits transactions and observes receipts; Polygon is the external ledger).
+
+== Global choreography
+
+[source]
+----
+Client -> Server : MergeRequest(dogA, dogB, nonce, requestId)
+Server -> Client : Rejected(reason, requestId)                    [no state mutation]
+Server -> Client : Pending(requestId, cutId)                       [validated, not minted]
+Server -> Server : Apply exact event atomically; enqueue batch leaf
+Server -> Chain  : BatchCommit(batchId, root, encodedLeaves)
+Chain  -> Server : Submitted(txHash)                               [still pending]
+Chain  -> Server : Receipt(txHash, status, block, confirmations)
+Server -> Client : Confirmed(requestId, warrant)                   [only after checked receipt]
+Client -> Server : Resume(lastConsistentCut, request IDs)
+Server -> Client : Snapshot(cutId, exact state, pending IDs, warrants)
+----
+
+A failure after acceptance is not silently rewritten as rejection. It remains pending/failed with an explicit recovery path. A failure before acceptance leaves the observable game-state tuple unchanged. Retries use stable request/batch IDs and are idempotent.
+
+== Local projections
+
+=== Client local state machine
+
+`Idle -> Sending(requestId) -> Pending(requestId, cutId) -> Confirmed(warrant)`
+
+Alternative transitions: `Sending -> Rejected` on explicit rejection; `Pending -> RetryableFailure` on transport/adapter failure; `RetryableFailure -> Pending` on idempotent retry; `AnyConnectedState -> Reconnecting(lastCut) -> SnapshotApplied(newCut)`. Client UI MUST NOT display `minted` for `Sending`, `Pending`, `Submitted`, or unconfirmed receipt. It displays `minted` only after receipt verification at the configured confirmation threshold. A bare server message is not a chain warrant.
+
+=== Pony Server local state machine
+
+`Received -> Validating -> Rejected` (no observable mutation) or `Received -> Validating -> Accepted(cutId) -> Enqueued(batchId) -> AwaitingChain -> Confirmed(cutId)`.
+
+An accepted move is durable game state, not proof of chain inclusion. Every transition is idempotent by request ID and nonce. Pending batches remain retained until the confirmation cut; a failure pauses or applies backpressure and raises an explicit operational error. Reconnect snapshots include last consistent cut, exact current state, pending request IDs and batch IDs, and proof/warrant availability. Snapshotting does not assert that pending work is minted.
+
+=== Chain Adapter local state machine
+
+`Idle -> Prepared(batchId, root) -> Submitted(txHash) -> ReceiptPending -> Confirmed(receipt, confirmations)` or `Failed(retryable|terminal, reason)`.
+
+The adapter validates chain ID, contract, transaction identity, receipt status, event/root identity, and confirmation threshold. Submission alone is not confirmation. Reorganizations can revoke a prior observation; policy must define when `Confirmed` becomes final for application purposes and how state is compensated if the chain reorganizes.
+
+== Cuts and recovery
+
+A *cut* is a consistent protocol frontier tagged by a monotonic server sequence and any corresponding chain block/transaction. A cut is causally consistent: it cannot contain a received message whose send is absent from the trace. It cannot claim `minted` before the corresponding chain confirmation exists. Reconnect resumes from the latest durable consistent cut, then replays/reconciles events after it using idempotent IDs. If no consistent snapshot is available, report recovery failure; do not fabricate a new cut.
+
+`Server -> Chain` has loss grade **summary/commitment, not replay**: the chain sees batch root, transaction sender, contract events/state, and public calldata; it does not automatically see/recover the full authoritative action trace, omitted actions, private server validation context, or leaf proofs unless separately published. A root commits to supplied data only under defined canonical encoding and a sound hash. The current source aggregator has simplified XOR hashing and placeholder submission; it is not a production implementation of this edge.
+
+== Warrants
+
+* `accepted` is warranted by a successful server state transition and request/cut identity.
+* `included` is warranted by a published leaf and Merkle proof checked against the root on chain.
+* `minted` is warranted by a checked successful receipt with required confirmations.
+* `owned` is warranted by an on-chain ownership lookup at a stated block.
+* A warrant is evidence, not truth. A server signature proves attribution, not correctness; a pending receipt is not a confirmed mint.
+
+All Polygon storage, events, and transaction data are public. Never place secrets in contract storage or assume on-chain data is confidential. No server-held secret randomness currently governs outcomes; if added, define an observer model and use commit-reveal or a verifiable randomness service, not block timestamps/hashes.

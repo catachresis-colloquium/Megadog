@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 """
 MegaDog Server Metrics
 Collects and exposes server performance metrics
